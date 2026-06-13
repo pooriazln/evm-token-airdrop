@@ -25,3 +25,6 @@ broadcast/
 # Merkle script generated artifacts
 script/merkle/node_modules/
 script/merkle/tree.json
+
+# Internal implementation plan (kept local, not published)
+PLAN.md

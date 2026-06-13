@@ -33,7 +33,7 @@ verification on Sepolia.
 ```bash
 forge build
 forge test -vvv               # unit + revert tests
-forge test --fuzz-runs 5000   # fuzz the single-claim invariant
+forge test --match-test testFuzz_NonMemberNeverClaims --fuzz-runs 5000   # fuzz the single-claim invariant
 ```
 
 ## Generate proofs
