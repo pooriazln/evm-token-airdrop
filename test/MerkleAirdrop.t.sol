@@ -82,4 +82,19 @@ contract MerkleAirdropTest is Test {
         vm.expectRevert(MerkleAirdrop.InvalidProof.selector);
         airdrop.claim(mallory, aliceAmount, _proofForAlice());
     }
+
+    /// Any non-member address with any amount/proof must never receive tokens.
+    function testFuzz_NonMemberNeverClaims(address who, uint256 amount, bytes32 sibling) public {
+        vm.assume(who != alice && who != bob);
+        bytes32[] memory proof = new bytes32[](1);
+        proof[0] = sibling;
+
+        uint256 before = token.balanceOf(who);
+        try airdrop.claim(who, amount, proof) {
+            // If it didn't revert, it must not have paid out.
+            assertEq(token.balanceOf(who), before);
+        } catch {
+            assertEq(token.balanceOf(who), before);
+        }
+    }
 }
