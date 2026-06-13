@@ -58,4 +58,28 @@ contract MerkleAirdropTest is Test {
         assertEq(token.balanceOf(address(airdrop)), 0);
         assertTrue(airdrop.hasClaimed(bob));
     }
+
+    function test_RevertWhen_ClaimedTwice() public {
+        airdrop.claim(alice, aliceAmount, _proofForAlice());
+        vm.expectRevert(MerkleAirdrop.AlreadyClaimed.selector);
+        airdrop.claim(alice, aliceAmount, _proofForAlice());
+    }
+
+    function test_RevertWhen_ProofInvalid() public {
+        bytes32[] memory bad = new bytes32[](1);
+        bad[0] = bytes32(uint256(1));
+        vm.expectRevert(MerkleAirdrop.InvalidProof.selector);
+        airdrop.claim(alice, aliceAmount, bad);
+    }
+
+    function test_RevertWhen_AmountTampered() public {
+        vm.expectRevert(MerkleAirdrop.InvalidProof.selector);
+        airdrop.claim(alice, aliceAmount + 1, _proofForAlice());
+    }
+
+    function test_RevertWhen_AccountNotInTree() public {
+        address mallory = makeAddr("mallory");
+        vm.expectRevert(MerkleAirdrop.InvalidProof.selector);
+        airdrop.claim(mallory, aliceAmount, _proofForAlice());
+    }
 }
